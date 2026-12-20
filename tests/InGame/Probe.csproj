@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- In-game probe, not shipped. Continues the newest save, shifts the vessel in its grid and checks the result. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <PublicizerRuntimeStrategies>Unsafe</PublicizerRuntimeStrategies>
+    <GameRefs Condition="'$(GameRefs)' == ''">$(MSBuildThisFileDirectory)../../../torpedia/extracted/</GameRefs>
+    <TorpediaMLRefs>$(MSBuildThisFileDirectory)../../../TorpediaML/src/TorpediaML.Loader/bin/Release/net10.0/</TorpediaMLRefs>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all" />
+    <Publicize Include="Torpedia" IncludeVirtualMembers="false" />
+    <Reference Include="Torpedia" HintPath="$(GameRefs)Torpedia.dll" Private="false" />
+    <Reference Include="$(GameRefs)Brutal.*.dll" Private="false" />
+    <Reference Include="TorpediaML.Loader" HintPath="$(TorpediaMLRefs)TorpediaML.Loader.dll" Private="false" />
+    <Reference Include="GridShift" HintPath="$(MSBuildThisFileDirectory)../../bin/Release/net10.0/GridShift.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(TorpediaMLRefs)0Harmony.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CopyToMod" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildThisFileDirectory)mod/Code" />
+  </Target>
+</Project>

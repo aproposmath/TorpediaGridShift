@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GridShift</AssemblyName>
+    <RootNamespace>GridShift</RootNamespace>
+    <ModFolder>GridShift</ModFolder>
+    <!-- The version is the one in mod.toml -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)mod.toml')), '(?ms)\A.*?^version\s*=\s*"([^"]*)".*\z', '$1'))</Version>
+    <ModId>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)mod.toml')), '(?ms)\A.*?^id\s*=\s*"([^"]*)".*\z', '$1'))</ModId>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- ModSupport.cs declares IgnoresAccessChecksTo -->
+    <PublicizerRuntimeStrategies>Unsafe</PublicizerRuntimeStrategies>
+    <!-- Game assemblies extracted with TorpediaML's extract-refs, else the stand-ins in stubs (tools/StubGen.cs), and the
+         TorpediaML loader -->
+    <GameRefs Condition="'$(GameRefs)' == '' and Exists('$(MSBuildThisFileDirectory)../TorpediaML/refs/Torpedia.dll')">$(MSBuildThisFileDirectory)../TorpediaML/refs/</GameRefs>
+    <GameRefs Condition="'$(GameRefs)' == ''">$(MSBuildThisFileDirectory)stubs/</GameRefs>
+    <TorpediaMLRefs Condition="'$(TorpediaMLRefs)' == ''">$(MSBuildThisFileDirectory)../TorpediaML/src/TorpediaML.Loader/bin/Release/net10.0/</TorpediaMLRefs>
+    <TorpediaMods Condition="'$(TorpediaMods)' == ''">$([System.Environment]::GetFolderPath(SpecialFolder.Personal))/My Games/Torpedia/Mods</TorpediaMods>
+    <ModStage>$(MSBuildThisFileDirectory)out/$(ModFolder)/</ModStage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0" PrivateAssets="all" />
+    <Publicize Include="Torpedia" />
+    <Reference Include="Torpedia" HintPath="$(GameRefs)Torpedia.dll" Private="false" />
+    <Reference Include="$(GameRefs)Brutal.*.dll" Private="false" />
+    <Reference Include="TorpediaML.Loader" HintPath="$(TorpediaMLRefs)TorpediaML.Loader.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(TorpediaMLRefs)0Harmony.dll" Private="false" />
+    <Compile Remove="tools/**;tests/**" />
+    <!-- As project items the stand-ins would win over GameRefs -->
+    <None Remove="stubs/**" />
+    <ModFile Include="mod.toml" />
+  </ItemGroup>
+
+  <!-- out/<ModFolder> is the installable mod: mod.toml and data at the top, the DLL in Code -->
+  <Target Name="StageMod" AfterTargets="Build">
+    <RemoveDir Directories="$(ModStage)" />
+    <Copy SourceFiles="@(ModFile)" DestinationFolder="$(ModStage)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModStage)Code" />
+  </Target>
+
+  <!-- dotnet build -c Release -p:Deploy=true copies it into the game's Mods folder -->
+  <Target Name="DeployMod" AfterTargets="StageMod" Condition="'$(Deploy)' == 'true'">
+    <ItemGroup>
+      <_Staged Include="$(ModStage)**" />
+    </ItemGroup>
+    <RemoveDir Directories="$(TorpediaMods)/$(ModFolder)" />
+    <Copy SourceFiles="@(_Staged)" DestinationFiles="@(_Staged->'$(TorpediaMods)/$(ModFolder)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(TorpediaMods)/$(ModFolder)" />
+  </Target>
+
+  <!-- dotnet build -c Release -p:Package=true writes out/<mod id>-<version>.zip, the name TorpediaML updates from -->
+  <Target Name="PackageMod" AfterTargets="StageMod" Condition="'$(Package)' == 'true'">
+    <RemoveDir Directories="$(BaseIntermediateOutputPath)package" />
+    <ItemGroup>
+      <_Staged Include="$(ModStage)**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Staged)" DestinationFiles="@(_Staged->'$(BaseIntermediateOutputPath)package/$(ModFolder)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(BaseIntermediateOutputPath)package" DestinationFile="out/$(ModId)-$(Version).zip" Overwrite="true" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> out/$(ModId)-$(Version).zip" />
+  </Target>
+
+</Project>

@@ -1,0 +1,53 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The TorpediaML release the mod compiles against. Players need this version or a newer one.
+  TORPEDIAML_VERSION: 0.3.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Check the tag against mod.toml
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"$GITHUB_REF_NAME\"" mod.toml || { echo "mod.toml does not have version $GITHUB_REF_NAME"; exit 1; }
+      - name: Download TorpediaML
+        run: |
+          curl -fsSL -o torpediaml.zip "https://github.com/TorpediaML/TorpediaML/releases/download/$TORPEDIAML_VERSION/TorpediaML-$TORPEDIAML_VERSION.zip"
+          unzip -q torpediaml.zip -d torpediaml
+      # The game is not available here: the mod compiles against the stand-ins in stubs.
+      - run: dotnet build -c Release -p:GameRefs=stubs/ -p:TorpediaMLRefs=torpediaml/TorpediaML/ -p:Package=true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod
+          path: out/*.zip
+          if-no-files-found: error
+
+  # The only job that can write to the repository. It runs no code from the repository.
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod
+      - run: gh release create "$GITHUB_REF_NAME" *.zip --title "Grid Shift $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

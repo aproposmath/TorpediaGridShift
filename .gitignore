@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+out/
+*.zip
+
+# IDEs and editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.swp
+*~
+
+# Logs
+*.log
+
+
+# In-game probe build
+tests/InGame/mod/Code/

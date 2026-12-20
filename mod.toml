@@ -1,0 +1,13 @@
+id = "grid-shift"
+name = "GridShift"
+version = "0.1.0"
+version_message = "First release."
+author = "aproposmath"
+description = "Shifts a vessel in its build grid, so a vessel built off-centre can grow again. In port, lift the vessel out of the water with the dock clamps, right click the 'Build Grid Overlay' button at the bootom right to use it. Needs TorpediaML."
+required_game_version = ">= 0.1.6091"
+
+[torpediaml]
+required_version = "0.3.0"
+
+[torpediaml.github]
+url = "https://github.com/aproposmath/TorpediaGridShift"

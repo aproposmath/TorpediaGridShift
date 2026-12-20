@@ -1,0 +1,5 @@
+id = "grid-shift-probe"
+name = "GridShift probe"
+version = "0.0.1"
+description = "In-game test driver for GridShift."
+assets = []
