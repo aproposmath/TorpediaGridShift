@@ -14,3 +14,7 @@ A vessel built close to an edge of its grid can grow in that direction again aft
 Extract `grid-shift-<version>.zip` into the game's mods folder, `Documents\My Games\Torpedia\Mods`
 (`~/Documents/My Games/Torpedia/Mods` on Linux), so that it holds `GridShift\mod.toml`. Then enable it in the game's
 mod list and start the game through TorpediaML.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

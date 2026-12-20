@@ -33,7 +33,7 @@
     <Compile Remove="tools/**;tests/**" />
     <!-- As project items the stand-ins would win over GameRefs -->
     <None Remove="stubs/**" />
-    <ModFile Include="mod.toml" />
+    <ModFile Include="mod.toml;LICENSE" />
   </ItemGroup>
 
   <!-- out/<ModFolder> is the installable mod: mod.toml and data at the top, the DLL in Code -->
